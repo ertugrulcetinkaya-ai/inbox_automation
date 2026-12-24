@@ -352,6 +352,13 @@ Betik `PYTHON` değişkeniyle farklı bir Python yorumlayıcısı alabilir ve `r
 
 Test kapsamı parser matrisi, ICS/deduplication regresyonları, anonim Mail fixture'ları ve dış sistem hata akışlarını içerir. `tests/fixtures/` altında kişisel veri içermeyen 20 örnek bulunur; table-driven parser senaryoları, AppleScript timeout/bozuk çıktı, Telegram HTTP veya `ok:false` cevabı, 10.30/09.30/14.30 saatleri, tarih biçimleri, yıl geçişi, hafta günleri, quoted reply, iptal, erteleme ve çoklu tarih senaryoları test edilir. Deploy betiği testleri geçici bir Git deposu ve sahte `git`, `launchctl` ve Python araçları kullanır; gerçek makine servislerine dokunmaz.
 
+`scripts/verify_digest.py`, 08:00 özetini, hatırlatmayı ve Telegram komutlarını sentetik bir gelen kutusuyla uçtan uca çalıştırır ve oluşan mesajları yazdırır. Yalnızca Gmail API ve Telegram HTTP katmanı taklit edilir; MIME/ICS ayrıştırma, senkronizasyon, önbellek ve state dosyaları gerçektir. Kod geçici bir kopyada boş `HOME` ile çalışır, ağ bağlantısı kapalıdır ve gerçek state dosyalarına dokunulmaz. Test paketi bu kontrolü de çalıştırır:
+
+```bash
+.venv/bin/python scripts/verify_digest.py
+.venv/bin/python scripts/verify_digest.py --check hafta
+```
+
 Noktalı tarih/saat bağlamı her token için yalnızca yakındaki metin penceresinde aranır. `tests/test_parser_performance.py`, 100 anonim sentetik mesajın günlük özetini ve sabit toplantı sayısını doğrular. `python scripts/bench_parser.py --cache` daily, weekly, upcoming ve reminder sürelerini önbelleksiz, soğuk ve sıcak önbellek koşullarında ölçer; yalnızca geçici cache dosyaları kullanır.
 
 Ayrıştırma çıktısını etkileyen her değişiklikte `mail_digest/parsing/__init__.py` içindeki `PARSER_VERSION` artırılır; böylece eski parse-cache kayıtları kullanılmaz. Parse-cache anahtarı mesaj metninin yanında `source_received_at` ve Gmail `internal_date_ms` tazeliğini de içerir. Cache girdileri her çalışmada, başlangıç aralığı bugünden iki günden daha eski olanlar için temizlenir.

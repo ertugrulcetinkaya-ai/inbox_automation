@@ -30,6 +30,33 @@
 - Preserve the 100-message synthetic parser performance regression test and the bounded dotted-number context scan.
 - Follow the README's [Test](README.md#test) instructions. Do not run dependency audits unless explicitly requested.
 
+## Verify before handing work over
+
+Passing tests are not enough: look at the message the user would receive. If the change can affect
+mail sync, parsing, digests, reminders, Telegram commands or message text, run this once when the
+change is finished:
+
+```bash
+.venv/bin/python scripts/verify_digest.py
+```
+
+For one flow add `--check <name>`: `sabah-0800`, `bugun`, `hafta`, `gelecek`, `dikkat`, `hatirlatma`,
+`sonradan-iptal`, `bos-gun`, `gmail-hatasi`. It takes a few seconds, uses a synthetic inbox in a
+throwaway copy, and never contacts Gmail or Telegram.
+
+1. Read the printed messages, not only the last line. Check meetings, times, dates, warnings and layout.
+2. If a check fails, find the cause. Change an expected line only when the digest was meant to change,
+   and work it out by hand from the inbox in the script.
+3. New command or digest: add its synthetic mail and a check to `scripts/verify_digest.py`.
+4. In the handover, paste each affected message and the result line, and say what was not verified.
+
+This does not cover Gmail OAuth, the real Gmail API, Telegram delivery, polling, launchd, Apple Mail or
+the Mac Mini. Say so when a change touches them. Do not use the real mailbox, a real send or the Mac
+Mini to fill that gap unless the owner asks for it.
+
+Run the tests for the change once and `./scripts/check.sh` once at the end; do not re-run checks that
+already passed.
+
 ## Runtime ownership
 
 - GitHub `main` is canonical. Mac Studio and MacBook Pro are development machines; Mac Mini is the production/runtime machine.

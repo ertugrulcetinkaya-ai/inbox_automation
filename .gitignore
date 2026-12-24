@@ -10,7 +10,10 @@ __pycache__/
 .ruff_cache/
 .ai-council/
 .DS_Store
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/verify/
 credentials.json
 token.json
 *.sqlite3
